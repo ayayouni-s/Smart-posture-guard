@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PostureGuard AI | Active Ergonomics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --good: #10b981;
+            --warn: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        /* Top Navigation Bar */
+        header {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--card-border);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #0f172a;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid var(--card-border);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #64748b;
+        }
+
+        .dot.connected {
+            background: var(--good);
+            box-shadow: 0 0 8px var(--good);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 480px;
+            margin: 24px auto;
+            padding: 0 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        /* Connect Button */
+        .btn-primary {
+            background: linear-gradient(135deg, #38bdf8, #2563eb);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.1s ease, opacity 0.2s ease;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Live Gauge Ring */
+        .gauge-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 10px 0;
+        }
+
+        .gauge-ring {
+            width: 165px;
+            height: 165px;
+            border-radius: 50%;
+            border: 10px solid var(--good);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(16, 185, 129, 0.08);
+            transition: all 0.25s ease;
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.15);
+        }
+
+        .gauge-ring.danger {
+            border-color: var(--warn);
+            background: rgba(239, 68, 68, 0.12);
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.35);
+            animation: pulse 1.2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .angle-number {
+            font-size: 46px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .angle-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .posture-banner {
+            margin-top: 16px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            width: 100%;
+            text-align: center;
+        }
+
+        .posture-banner.danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        /* Stats Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .stat-box {
+            background: #0f172a;
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .stat-name {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .btn-small {
+            background: transparent;
+            border: 1px solid var(--card-border);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 12px;
+            width: 100%;
+        }
+
+        .btn-small:hover {
+            color: white;
+            border-color: #64748b;
+        }
+
+        /* Exercise Generator Card */
+        .exercise-box {
+            background: #0f172a;
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+
+        .ex-tag {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .ex-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .ex-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .ex-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .btn-timer {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            min-width: 110px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">🦴</div>
+            <span>PostureGuard</span>
+        </div>
+        <div class="status-pill">
+            <div id="statusDot" class="dot"></div>
+            <span id="statusText">Disconnected</span>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- Connection Box -->
+        <div class="card">
+            <button id="connectBtn" class="btn-primary">🔗 Connect micro:bit Sensor</button>
+        </div>
+
+        <!-- Live Monitor Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Live Spine Angle</span>
+                <span style="font-size: 12px; color: var(--text-muted);">Limit: 17°</span>
+            </div>
+
+            <div class="gauge-wrapper">
+                <div id="gaugeRing" class="gauge-ring">
+                    <div id="angleDisplay" class="angle-number">0°</div>
+                    <div class="angle-label">FORWARD TILT</div>
+                </div>
+                <div id="postureBanner" class="posture-banner">✅ Great Posture! Keep it up.</div>
+            </div>
+        </div>
+
+        <!-- Daily Stats Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Today's Study Session</span>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div id="slouchCount" class="stat-val">0</div>
+                    <div class="stat-name">Slouch Warnings</div>
+                </div>
+                <div class="stat-box">
+                    <div id="postureScore" class="stat-val" style="color: var(--good);">100%</div>
+                    <div class="stat-name">Posture Score</div>
+                </div>
+            </div>
+            <button class="btn-small" onclick="resetCount()">Reset Today's Stats</button>
+        </div>
+
+        <!-- Interactive Exercise Generator -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Active Stretch Break</span>
+            </div>
+
+            <div class="exercise-box">
+                <span id="exTarget" class="ex-tag">Neck & Upper Spine</span>
+                <div id="exTitle" class="ex-title">Chin Tucks</div>
+                <div id="exDesc" class="ex-desc">Sit tall and gently pull your chin straight back like making a double chin. Hold for 5 seconds, then relax. Repeat 5 times.</div>
+            </div>
+
+            <div class="ex-controls">
+                <button class="btn-secondary" onclick="nextExercise()">🔄 Generate New Exercise</button>
+                <button id="timerBtn" class="btn-timer" onclick="startStretchTimer()">⏱️ 15s Timer</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. EXERCISE GENERATOR LOGIC ---
+        const exercises = [
+            {
+                target: "Neck & Upper Spine",
+                title: "Chin Tucks",
+                desc: "Sit tall and gently pull your chin straight back like making a double chin. Hold for 5 seconds, then relax. Repeat 5 times."
+            },
+            {
+                target: "Chest & Shoulders",
+                title: "Doorway Chest Opener",
+                desc: "Place both forearms on a doorframe at 90 degrees and lean forward gently until you feel a stretch across your chest."
+            },
+            {
+                target: "Upper Back",
+                title: "Shoulder Blade Squeezes",
+                desc: "Drop your shoulders away from your ears and squeeze your shoulder blades together behind you as if holding a pencil between them."
+            },
+            {
+                target: "Thoracic Spine",
+                title: "Seated Back Arch",
+                desc: "Interlace your fingers behind your head, elbows wide, and gently arch your upper back over the top of your chair."
+            },
+            {
+                target: "Neck & Traps",
+                title: "Ear-to-Shoulder Tilt",
+                desc: "Keep your shoulders down and slowly tilt your right ear toward your right shoulder. Hold, then switch to the left side."
+            },
+            {
+                target: "Full Spine Reset",
+                title: "Seated Cat-Cow Stretch",
+                desc: "Hands on your knees: inhale and arch your chest forward looking up, then exhale and round your upper back while tucking your chin."
+            }
+        ];
+
+        let currentExIndex = 0;
+        let timerInterval = null;
+
+        function nextExercise() {
+            // Reset timer if running
+            clearInterval(timerInterval);
+            document.getElementById('timerBtn').innerText = "⏱️ 15s Timer";
+
+            // Pick a different exercise
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * exercises.length);
+            } while (newIndex === currentExIndex);
+            
+            currentExIndex = newIndex;
+            const ex = exercises[currentExIndex];
+
+            document.getElementById('exTarget').innerText = ex.target;
+            document.getElementById('exTitle').innerText = ex.title;
+            document.getElementById('exDesc').innerText = ex.desc;
+        }
+
+        function startStretchTimer() {
+            clearInterval(timerInterval);
+            let timeLeft = 15;
+            const btn = document.getElementById('timerBtn');
+            btn.innerText = `⏳ ${timeLeft}s`;
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                if (timeLeft > 0) {
+                    btn.innerText = `⏳ ${timeLeft}s`;
+                } else {
+                    clearInterval(timerInterval);
+                    btn.innerText = "✅ Done!";
+                    setTimeout(() => {
+                        btn.innerText = "⏱️ 15s Timer";
+                    }, 2000);
+                }
+            }, 1000);
+        }
+
+        // --- 2. MICRO:BIT BLUETOOTH & STATS LOGIC ---
+        const UART_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+        const UART_TX_CHARACTERISTIC_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+
+        const todayDate = new Date().toDateString();
+        const savedDate = localStorage.getItem('slouchDate');
+        let slouchCount = 0;
+
+        if (savedDate === todayDate) {
+            slouchCount = parseInt(localStorage.getItem('dailySlouches')) || 0;
+        } else {
+            localStorage.setItem('slouchDate', todayDate);
+            localStorage.setItem('dailySlouches', 0);
+        }
+
+        const connectBtn = document.getElementById('connectBtn');
+        const statusText = document.getElementById('statusText');
+        const statusDot = document.getElementById('statusDot');
+        const angleDisplay = document.getElementById('angleDisplay');
+        const gaugeRing = document.getElementById('gaugeRing');
+        const postureBanner = document.getElementById('postureBanner');
+        const slouchDisplay = document.getElementById('slouchCount');
+        const scoreDisplay = document.getElementById('postureScore');
+
+        function updateStatsUI() {
+            slouchDisplay.innerText = slouchCount;
+            // Simple gamified score starting at 100% and dropping 5% per slouch warning
+            let score = Math.max(0, 100 - (slouchCount * 5));
+            scoreDisplay.innerText = score + "%";
+            if (score >= 80) scoreDisplay.style.color = "var(--good)";
+            else if (score >= 50) scoreDisplay.style.color = "#f59e0b";
+            else scoreDisplay.style.color = "var(--warn)";
+        }
+
+        updateStatsUI();
+        let buffer = "";
+
+        connectBtn.addEventListener('click', async () => {
+            try {
+                statusText.innerText = "Searching...";
+                
+                const device = await navigator.bluetooth.requestDevice({
+                    filters: [{ namePrefix: "BBC micro:bit" }],
+                    optionalServices: [UART_SERVICE_UUID]
+                });
+
+                device.addEventListener('gattserverdisconnected', () => {
+                    statusText.innerText = "Disconnected";
+                    statusDot.classList.remove("connected");
+                    connectBtn.innerText = "🔗 Reconnect micro:bit";
+                });
+
+                const server = await device.gatt.connect();
+                const service = await server.getPrimaryService(UART_SERVICE_UUID);
+                const txChar = await service.getCharacteristic(UART_TX_CHARACTERISTIC_UUID);
+
+                await txChar.startNotifications();
+                txChar.addEventListener('characteristicvaluechanged', handleData);
+
+                statusText.innerText = "Connected";
+                statusDot.classList.add("connected");
+                connectBtn.innerText = "✅ Sensor Active (" + device.name + ")";
+            } catch (error) {
+                statusText.innerText = "Failed";
+                console.error(error);
+            }
+        });
+
+        function handleData(event) {
+            const value = new TextDecoder().decode(event.target.value);
+            buffer += value;
+            
+            let lines = buffer.split("\n");
+            buffer = lines.pop();
+
+            for (let line of lines) {
+                line = line.trim();
+                
+                if (line.startsWith("ANGLE:")) {
+                    let angle = parseInt(line.split(":")[1]);
+                    if (!isNaN(angle)) {
+                        angleDisplay.innerText = angle + "°";
+                        
+                        if (angle > 17) {
+                            gaugeRing.classList.add("danger");
+                            postureBanner.classList.add("danger");
+                            postureBanner.innerText = "⚠️ Slouching Detected (>17°)! Sit up straight.";
+                        } else {
+                            gaugeRing.classList.remove("danger");
+                            postureBanner.classList.remove("danger");
+                            postureBanner.innerText = "✅ Great Posture! Keep it up.";
+                        }
+                    }
+                } else if (line === "SLOUCH") {
+                    slouchCount++;
+                    localStorage.setItem('dailySlouches', slouchCount);
+                    localStorage.setItem('slouchDate', new Date().toDateString());
+                    updateStatsUI();
+                }
+            }
+        }
+
+        function resetCount() {
+            slouchCount = 0;
+            localStorage.setItem('dailySlouches', 0);
+            localStorage.setItem('slouchDate', new Date().toDateString());
+            updateStatsUI();
+        }
+    </script>
+</body>
+</html>
